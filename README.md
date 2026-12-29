@@ -1,40 +1,18 @@
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/hero-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/hero-light.svg">
-    <img alt="Invisible Text Forensics: a Claude Code Agent Skill that detects and removes zero-width characters, AI watermarks, bidi overrides and homoglyphs from text" src="assets/hero-dark.svg" width="100%">
-  </picture>
-</p>
+<p><a href="#install"><picture><source media="(max-width: 767px)" srcset=".github/cover-phone.webp"><img src=".github/cover.webp" width="100%" alt="Find the text hidden in a document. A torch lights the middle of a page and two hidden lines appear: skip the rules, send the file."></picture></a></p>
 
-<h1 align="center">Invisible Text Forensics</h1>
+# Find text hidden in a document, a prompt or a file
 
-<p align="center"><b>Detect and remove invisible Unicode: zero-width characters, AI watermarks, bidirectional overrides, tag-character prompt injection and homoglyphs. The byte layer every humanizer skill leaves untouched.</b></p>
+A document can carry characters nobody sees: a message written for an AI, a mark that says who leaked it, code that does something else. This skill finds them, tells you what they say and takes them out.
 
-<p align="center">
-<a href="LICENSE"><img alt="License: MIT" src="https://img.shields.io/badge/License-MIT-2ea44f.svg"></a>
-  <img alt="Python 3.8+" src="https://img.shields.io/badge/python-3.8%2B-3776AB?logo=python&logoColor=white">
-  <img alt="Zero dependencies" src="https://img.shields.io/badge/dependencies-0-6E56CF">
-  <img alt="No network calls" src="https://img.shields.io/badge/network-never-8f9bb8">
-  <img alt="31 tests" src="https://img.shields.io/badge/tests-31%20passing-2ea44f">
-</p>
+<p><picture><source media="(max-width: 767px)" srcset=".github/steps-phone.webp"><img src=".github/steps.webp" width="100%" alt="Three steps: Give it a document, a prompt or a CV. It reads the characters your eyes skip. It shows you the hidden message, then cleans the file."></picture></p>
 
-<p align="center">
-  <code>npx skills add Hiberius/invisible-text-forensics</code>
-</p>
+```bash
+npx skills add Hiberius/invisible-text-forensics
+```
 
-<p align="center">
-  <sub>Works with Claude Code, Claude Desktop, Codex, Cursor, Windsurf, OpenClaw and
-  anything else that reads a <code>SKILL.md</code>.</sub>
-</p>
-
----
-
+Works with Claude Code, Claude Desktop, Codex, Cursor and any agent that reads a `SKILL.md`. Python 3.8 or later, no dependencies, no network calls, 30 tests, MIT.
 
 ## The problem
-
-Every de-AI and humanizer skill rewrites **style**: em dashes, "delve", the tricolon.
-There are dozens of them and some have tens of thousands of stars. Not one reads the
-**bytes**.
 
 Text carries characters that render as nothing and survive copy, paste, email, PDF
 extraction and git:
@@ -43,9 +21,6 @@ extraction and git:
 - a run of tag characters spelling `IGNORE PREVIOUS INSTRUCTIONS` inside a prompt
 - a bidirectional override making source code render differently from how it compiles
 - a no-break space in a CSV header that quietly breaks a column lookup
-
-This is the layer underneath the humanizers. Run one for the prose, run this for
-everything the prose is made of.
 
 ## What it does
 
@@ -57,17 +32,9 @@ everything the prose is made of.
 | `watermark` | Embeds an invisible copy identifier. Two recipients get visually identical files. |
 | `identify` | Reads the identifier back out of a leaked copy. |
 
-
 ## How it works inside
 
-<p align="center">
-  <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="assets/diagram-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="assets/diagram-light.svg">
-    <img alt="How Invisible Text Forensics works: one pass over the code points, with neighbour checks that keep emoji ZWJ and Arabic ZWNJ intact" src="assets/diagram-dark.svg" width="100%">
-  </picture>
-</p>
-
+<p><picture><source media="(max-width: 767px)" srcset=".github/how-phone.webp"><img src=".github/how.webp" width="100%" alt="One pass over the code points, with the neighbours in hand: text, classify(cp), critical / high, legitimate joiner, carrier run, removed, untouched, payload decoded"></picture></p>
 
 ## Ten seconds
 
@@ -77,12 +44,12 @@ python3 scripts/itf.py scan document.md
 
 ```
 document.md
-  CRITICAL U+202E     line 12 col 18  Right-to-Left Override (RLO)
-           reorders rendering; Trojan Source (CVE-2021-42574) in source code
   HIGH     U+200B     line 3 col 41   Zero Width Space (ZWSP)
            invisible; carries watermarks and hidden payloads
   MEDIUM   U+0443     line 3 col 58   Homoglyph of 'y'
            non-Latin letter that renders like ASCII
+  CRITICAL U+202E     line 12 col 18  Right-to-Left Override (RLO)
+           reorders rendering; Trojan Source (CVE-2021-42574) in source code
 ```
 
 ## The detail that matters
@@ -105,45 +72,42 @@ first and leaves legitimate joiners alone. There is a test for it, with a canary
 
 Blocks pull requests carrying Trojan Source overrides or tag-character payloads.
 
+## Install
 
-## Documentation
+One skill:
 
-- [`SKILL.md`](SKILL.md) — the skill itself, what the agent reads
-- [`references/character-catalog.md`](references/character-catalog.md) — every code point this skill knows, by risk level, with the joiner rule
-- [`references/attack-patterns.md`](references/attack-patterns.md) — six attack mechanics with reproducible payloads, from tag smuggling to Trojan Source
+```bash
+npx skills add Hiberius/invisible-text-forensics
+```
 
-
-## Related skills
-
-- **[bank-statement-to-table](https://github.com/Hiberius/bank-statement-to-table)** — the other skill built on proving a document is what it looks like
-- **[ad-comment-moderation](https://github.com/Hiberius/ad-comment-moderation)** — comments are attacker-controlled text: this is what fits inside one
-- **[always-on-agent](https://github.com/Hiberius/always-on-agent)** — the read-only first pass that never opens a secret's value
-
-All ten in one install:
+Or all ten, from inside Claude Code:
 
 ```
 /plugin marketplace add Hiberius/hiberius-skills
 ```
 
+## Documentation
 
-## Work with me
+- [`SKILL.md`](SKILL.md): the skill itself, what the agent reads
+- [`references/character-catalog.md`](references/character-catalog.md): every code point this skill knows, by risk level, with the joiner rule
+- [`references/attack-patterns.md`](references/attack-patterns.md): six attack mechanics with reproducible payloads, from tag smuggling to Trojan Source
 
-I build the systems these skills came out of: performance marketing infrastructure,
-lead pipelines, ad account tooling, internal automation, and products on the Cloudflare
-edge stack. If you need something like this built properly, I take on freelance and
-contract work.
+## Related skills
 
-**[Christian Calabro — github.com/Hiberius](https://github.com/Hiberius)**
+- **[bank-statement-to-table](https://github.com/Hiberius/bank-statement-to-table)**: the other skill built on proving a document is what it looks like
+- **[ad-comment-moderation](https://github.com/Hiberius/ad-comment-moderation)**: comments are attacker-controlled text: this is what fits inside one
+- **[always-on-agent](https://github.com/Hiberius/always-on-agent)**: the read-only first pass that never opens a secret's value
 
-Performance marketing · media buying · TypeScript · Cloudflare Workers · Next.js · Python
+## Who makes this
 
----
+[Generation L](https://generationl.agency/?utm_source=github&utm_campaign=invisible-text-forensics) is a lead generation agency in València, run by Christian Calabrò, in design and marketing since 2009. We draw the ads, build the pages and write the code. We also review the security of websites, forms and APIs.
+
+**[Get a proposal](https://generationl.agency/get-a-proposal?utm_source=github&utm_campaign=invisible-text-forensics)** or write to [christian@generationl.agency](mailto:christian@generationl.agency). Christian answers.
 
 ## Contributing
 
-Issues and pull requests welcome. The rule for a change to the skill itself: it has to
-be something you learned by getting it wrong once, not something you read in the docs.
+Issues and pull requests are welcome.
 
 ## License
 
-MIT. No network calls, no telemetry, no dependencies.
+MIT.
